@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MORTAL KOMBAT — WEB EDITION</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Metamorphous&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+    }
+
+    :root {
+        --blood: #8b0000;
+        --blood-bright: #c41e1e;
+        --gold: #d4af37;
+        --gold-bright: #ffd700;
+        --dark: #0a0000;
+        --stone: #2a1810;
+    }
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #000;
+        font-family: 'Cinzel', serif;
+        color: #fff;
+    }
+
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background:
+            radial-gradient(ellipse at center, #1a0000 0%, #000 70%),
+            #000;
+    }
+
+    #game-container {
+        position: relative;
+        width: 100%;
+        max-width: 1200px;
+        height: 100vh;
+        max-height: 700px;
+        overflow: hidden;
+        box-shadow: 0 0 80px rgba(196, 30, 30, 0.5);
+        border: 3px solid var(--gold);
+    }
+
+    /* ========== SCREENS ========== */
+    .screen {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+    }
+
+    .screen.active {
+        display: flex;
+    }
+
+    /* ========== MENU SCREEN ========== */
+    #menu-screen {
+        background:
+            radial-gradient(ellipse at center top, rgba(196, 30, 30, 0.3), transparent 50%),
+            linear-gradient(180deg, #1a0000 0%, #000 100%);
+    }
+
+    #menu-screen::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+            repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 255, 255, 0.02) 2px,
+                rgba(255, 255, 255, 0.02) 4px
+            );
+        pointer-events: none;
+    }
+
+    .logo {
+        font-family: 'Cinzel', serif;
+        font-weight: 900;
+        font-size: clamp(3rem, 10vw, 7rem);
+        letter-spacing: 0.15em;
+        color: var(--gold);
+        text-align: center;
+        text-shadow:
+            0 0 10px var(--blood-bright),
+            0 0 20px var(--blood),
+            0 0 40px var(--blood),
+            2px 2px 0 #000;
+        animation: logo-pulse 2s ease-in-out infinite;
+        margin-bottom: 1rem;
+    }
+
+    .logo-sub {
+        font-family: 'Metamorphous', serif;
+        font-size: clamp(1rem, 3vw, 1.5rem);
+        color: var(--blood-bright);
+        letter-spacing: 0.4em;
+        margin-bottom: 3rem;
+        text-shadow: 0 0 15px var(--blood);
+    }
+
+    @keyframes logo-pulse {
+        0%, 100% { transform: scale(1); text-shadow: 0 0 10px var(--blood-bright), 0 0 20px var(--blood), 0 0 40px var(--blood), 2px 2px 0 #000; }
+        50% { transform: scale(1.03); text-shadow: 0 0 20px var(--gold-bright), 0 0 40px var(--blood-bright), 0 0 60px var(--blood), 2px 2px 0 #000; }
+    }
+
+    .btn {
+        background: linear-gradient(180deg, #3a0000, #1a0000);
+        color: var(--gold);
+        border: 2px solid var(--gold);
+        padding: 1rem 3rem;
+        font-family: 'Cinzel', serif;
+        font-weight: 700;
+        font-size: 1.2rem;
+        letter-spacing: 0.2em;
+        cursor: pointer;
+        margin: 0.5rem;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+        text-transform: uppercase;
+    }
+
+    .btn:hover {
+        background: linear-gradient(180deg, var(--blood-bright), var(--blood));
+        color: #fff;
+        transform: scale(1.05);
+        box-shadow: 0 0 30px var(--blood-bright);
+    }
+
+    .btn:active {
+        transform: scale(0.98);
+    }
+
+    .instructions {
+        margin-top: 2rem;
+        padding: 1rem 2rem;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        background: rgba(0, 0, 0, 0.5);
+        font-family: 'Special Elite', monospace;
+        font-size: 0.85rem;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.7);
+        line-height: 1.8;
+        max-width: 600px;
+    }
+
+    .instructions strong {
+        color: var(--gold);
+    }
+
+    /* ========== CHARACTER SELECT ========== */
+    #select-screen {
+        background: linear-gradient(180deg, #0a0000 0%, #1a0505 100%);
+    }
+
+    .select-title {
+        font-family: 'Cinzel', serif;
+        font-size: 2.5rem;
+        color: var(--gold);
+        letter-spacing: 0.3em;
+        margin-bottom: 2rem;
+        text-shadow: 0 0 20px var(--blood);
+    }
+
+    .characters {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .char-card {
+        width: 180px;
+        height: 240px;
+        background: linear-gradient(180deg, #2a0505, #0a0000);
+        border: 2px solid var(--gold);
+        padding: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+    }
+
+    .char-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 40px var(--blood-bright);
+        border-color: var(--gold-bright);
+    }
+
+    .char-portrait {
+        width: 120px;
+        height: 140px;
+        position: relative;
+    }
+
+    .char-name {
+        font-family: 'Cinzel', serif;
+        font-weight: 900;
+        letter-spacing: 0.15em;
+        color: var(--gold);
+        font-size: 1.1rem;
+    }
+
+    /* ========== BATTLE SCREEN ========== */
+    #battle-screen {
+        background: #000;
+    }
+
+    #stage {
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(ellipse at 50% 100%, rgba(196, 30, 30, 0.4), transparent 60%),
+            linear-gradient(180deg, #1a0505 0%, #2a0000 40%, #0a0000 100%);
+        overflow: hidden;
+    }
+
+    /* Moon */
+    #stage::before {
+        content: '';
+        position: absolute;
+        top: 10%;
+        right: 15%;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 40%, #f5d3a0, #8b4513 70%, transparent 100%);
+        box-shadow: 0 0 80px rgba(245, 211, 160, 0.3);
+    }
+
+    /* Pillars / architecture */
+    .pillar {
+        position: absolute;
+        bottom: 15%;
+        width: 60px;
+        height: 60%;
+        background: linear-gradient(90deg, #1a0f0a 0%, #3a2010 50%, #1a0f0a 100%);
+        border-left: 2px solid #0a0000;
+        border-right: 2px solid #0a0000;
+    }
+
+    .pillar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -10px;
+        right: -10px;
+        height: 20px;
+        background: #2a1810;
+        border: 2px solid #0a0000;
+    }
+
+    .pillar.left { left: 5%; }
+    .pillar.right { right: 5%; }
+
+    /* Ground */
+    .ground {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 15%;
+        background:
+            linear-gradient(180deg, #2a1810 0%, #0a0000 100%);
+        border-top: 3px solid #000;
+    }
+
+    .ground::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, transparent, var(--blood-bright), transparent);
+        opacity: 0.5;
+    }
+
+    /* ========== HUD ========== */
+    .hud {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        z-index: 100;
+        pointer-events: none;
+    }
+
+    .player-info {
+        flex: 1;
+        max-width: 45%;
+    }
+
+    .player-info.right {
+        text-align: right;
+    }
+
+    .player-name {
+        font-family: 'Cinzel', serif;
+        font-weight: 900;
+        letter-spacing: 0.2em;
+        color: var(--gold);
+        font-size: 1.1rem;
+        text-shadow: 2px 2px 0 #000, 0 0 10px var(--blood);
+        margin-bottom: 8px;
+    }
+
+    .health-bar-outer {
+        height: 28px;
+        background: #0a0000;
+        border: 2px solid var(--gold);
+        position: relative;
+        overflow: hidden;
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .health-bar {
+        height: 100%;
+        background: linear-gradient(180deg, var(--gold-bright) 0%, var(--blood-bright) 50%, var(--blood) 100%);
+        transition: width 0.3s cubic-bezier(0.5, 0, 0.5, 1);
+        box-shadow: 0 0 20px var(--blood-bright);
+        position: relative;
+    }
+
+    .health-bar::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+        animation: shimmer 2s infinite;
+    }
+
+    .player-info.right .health-bar {
+        margin-left: auto;
+    }
+
+    .player-info.right .health-bar-outer {
+        direction: rtl;
+    }
+
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    .timer {
+        font-family: 'Cinzel', serif;
+        font-weight: 900;
+        font-size: 3rem;
+        color: var(--gold);
+        text-shadow:
+            3px 3px 0 #000,
+            0 0 20px var(--blood-bright);
+        padding: 0 2rem;
+        min-width: 100px;
+        text-align: center;
+    }
+
+    .timer.danger {
+        color: var(--blood-bright);
+        animation: pulse 0.5s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+    }
+
+    /* ========== FIGHTERS ========== */
+    .fighter {
+        position: absolute;
+        bottom: 15%;
+        width: 100px;
+        height: 180px;
+        transition: left 0.05s linear;
+    }
+
+    .fighter-body {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Head */
+    .head {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 50px;
+        border-radius: 50% 50% 45% 45%;
+        z-index: 3;
+    }
+
+    /* Torso */
+    .torso {
+        position: absolute;
+        top: 45px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 60px;
+        border-radius: 10px 10px 5px 5px;
+        z-index: 2;
+    }
+
+    /* Arms */
+    .arm {
+        position: absolute;
+        top: 50px;
+        width: 15px;
+        height: 55px;
+        border-radius: 8px;
+        z-index: 1;
+        transition: transform 0.15s;
+    }
+
+    .arm.left { left: 15px; transform-origin: top center; }
+    .arm.right { right: 15px; transform-origin: top center; }
+
+    /* Legs */
+    .leg {
+        position: absolute;
+        top: 100px;
+        width: 18px;
+        height: 70px;
+        border-radius: 8px;
+        z-index: 1;
+        transition: transform 0.15s;
+    }
+
+    .leg.left { left: 30px; transform-origin: top center; }
+    .leg.right { right: 30px; transform-origin: top center; }
+
+    /* Eyes */
+    .eyes {
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 24px;
+        height: 4px;
+        background: #fff;
+        box-shadow: 0 0 8px currentColor;
+    }
+
+    /* ========== FIGHTER COLORS ========== */
+    /* SCORPION - yellow/black */
+    .scorpion .head { background: linear-gradient(180deg, #ffd700, #b8860b); box-shadow: inset -5px -5px 10px rgba(0,0,0,0.5); }
+    .scorpion .torso { background: linear-gradient(180deg, #ffd700, #8b6914); border: 2px solid #000; }
+    .scorpion .arm { background: linear-gradient(180deg, #ffd700, #8b6914); }
+    .scorpion .leg { background: linear-gradient(180deg, #1a1a1a, #000); border: 1px solid #333; }
+    .scorpion .eyes { color: #fff; background: #fff; }
+
+    /* SUB-ZERO - blue */
+    .subzero .head { background: linear-gradient(180deg, #4a90e2, #1a3a5c); box-shadow: inset -5px -5px 10px rgba(0,0,0,0.5); }
+    .subzero .torso { background: linear-gradient(180deg, #4a90e2, #0f2540); border: 2px solid #000; }
+    .subzero .arm { background: linear-gradient(180deg, #4a90e2, #0f2540); }
+    .subzero .leg { background: linear-gradient(180deg, #1a1a1a, #000); border: 1px solid #333; }
+    .subzero .eyes { color: #00ffff; background: #00ffff; }
+
+    /* RAIDEN - white/blue */
+    .raiden .head { background: linear-gradient(180deg, #e8e8e8, #666); box-shadow: inset -5px -5px 10px rgba(0,0,0,0.5); }
+    .raiden .torso { background: linear-gradient(180deg, #f0f0f0, #444); border: 2px solid #000; }
+    .raiden .arm { background: linear-gradient(180deg, #f0f0f0, #444); }
+    .raiden .leg { background: linear-gradient(180deg, #1a1a1a, #000); border: 1px solid #333; }
+    .raiden .eyes { color: #88eeff; background: #88eeff; box-shadow: 0 0 15px #88eeff; }
+
+    /* LIU KANG - red */
+    .liukang .head { background: linear-gradient(180deg, #f4c2a1, #8b4513); box-shadow: inset -5px -5px 10px rgba(0,0,0,0.5); }
+    .liukang .torso { background: linear-gradient(180deg, #8b0000, #3a0000); border: 2px solid #000; }
+    .liukang .arm { background: linear-gradient(180deg, #f4c2a1, #8b4513); }
+    .liukang .leg { background: linear-gradient(180deg, #1a1a1a, #000); border: 1px solid #333; }
+    .liukang .eyes { color: #ff4400; background: #ff4400; }
+
+    /* Fighter states */
+    .fighter.facing-left {
+        transform: scaleX(-1);
+    }
+
+    .fighter.punching .arm.right {
+        transform: rotate(-90deg) translateX(20px);
+    }
+
+    .fighter.kicking .leg.right {
+        transform: rotate(-70deg) translateY(-10px);
+    }
+
+    .fighter.blocking .arm.left,
+    .fighter.blocking .arm.right {
+        transform: rotate(-45deg) translate(5px, 5px);
+    }
+
+    .fighter.crouching .leg.left,
+    .fighter.crouching .leg.right {
+        transform: scaleY(0.5);
+    }
+
+    .fighter.crouching .torso {
+        transform: translateX(-50%) translateY(20px);
+    }
+
+    .fighter.crouching .head {
+        transform: translateX(-50%) translateY(20px);
+    }
+
+    .fighter.jumping {
+        animation: jump 0.6s ease-out;
+    }
+
+    @keyframes jump {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-120px); }
+    }
+
+    .fighter.facing-left.jumping {
+        animation: jump-left 0.6s ease-out;
+    }
+
+    @keyframes jump-left {
+        0%, 100% { transform: scaleX(-1) translateY(0); }
+        50% { transform: scaleX(-1) translateY(-120px); }
+    }
+
+    .fighter.hit {
+        animation: hit-shake 0.3s;
+    }
+
+    @keyframes hit-shake {
+        0%, 100% { filter: brightness(1); }
+        25% { filter: brightness(3) hue-rotate(-30deg); transform: translateX(-5px); }
+        50% { filter: brightness(2); transform: translateX(5px); }
+        75% { filter: brightness(3) hue-rotate(-30deg); transform: translateX(-3px); }
+    }
+
+    .fighter.facing-left.hit {
+        animation: hit-shake-left 0.3s;
+    }
+
+    @keyframes hit-shake-left {
+        0%, 100% { transform: scaleX(-1); filter: brightness(1); }
+        25% { transform: scaleX(-1) translateX(5px); filter: brightness(3) hue-rotate(-30deg); }
+        50% { transform: scaleX(-1) translateX(-5px); filter: brightness(2); }
+        75% { transform: scaleX(-1) translateX(3px); filter: brightness(3) hue-rotate(-30deg); }
+    }
+
+    /* ========== EFFECTS ========== */
+    .hit-effect {
+        position: absolute;
+        pointer-events: none;
+        z-index: 50;
+        animation: hit-fx 0.5s ease-out forwards;
+    }
+
+    .hit-effect::before {
+        content: 'POW!';
+        font-family: 'Cinzel', serif;
+        font-weight: 900;
+        font-size: 2.5rem;
+        color: var(--gold-bright);
+        text-shadow:
+            3px 3px 0 var(--blood),
+            -2px -2px 0 #000,
+            0 0 20px var(--blood-bright);
+        display: block;
+        transform: rotate(-15deg);
+    }
+
+    .hit-effect.kick::before { content: 'KRAK!'; }
+    .hit-effect.special::before { content: 'FATAL!'; color: var(--blood-bright); font-size: 3rem; }
+
+    @keyframes hit-fx {
+        0% { transform: scale(0) rotate(-15deg); opacity: 1; }
+        50% { transform: scale(1.3) rotate(-15deg); opacity: 1; }
+        100% { transform: scale(1.5) rotate(-15deg) translateY(-30px); opacity: 0; }
+    }
+
+    .blood-splat {
+        position: absolute;
+        width: 60px;
+        height: 60px;
+        pointer-events: none;
+        z-index: 40;
+        animation: blood 0.8s ease-out forwards;
+    }
+
+    .blood-splat::before,
+    .blood-splat::after {
+        content: '';
+        position: absolute;
+        background: radial-gradient(circle, var(--blood-bright), var(--blood) 60%, transparent);
+        border-radius: 50%;
+    }
+
+    .blood-splat::before {
+        inset: 0;
+    }
+
+    .blood-splat::after {
+        width: 30px;
+        height: 30px;
+        top: -10px;
+        left: -10px;
+    }
+
+    @keyframes blood {
+        0% { transform: scale(0); opacity: 1; }
+        50% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(1.5) translateY(20px); opacity: 0; }
+    }
+
+    /* Fireball for special moves */
+    .fireball {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--gold-bright), var(--blood-bright) 40%, var(--blood) 70%, transparent);
+        box-shadow: 0 0 30px var(--blood-bright), 0 0 60px var(--blood-bright);
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    .fireball.ice {
+        background: radial-gradient(circle, #fff, #88eeff 40%, #0066cc 70%, transparent);
+        box-shadow: 0 0 30px #88eeff, 0 0 60px #0066cc;
+    }
+
+    /* ========== FIGHT ANNOUNCEMENTS ========== */
+    .announcement {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: 'Cinzel', serif;
+        font-weight: 900;
+        font-size: clamp(3rem, 10vw, 8rem);
+        letter-spacing: 0.2em;
+        color: var(--gold-bright);
+        text-shadow:
+            4px 4px 0 #000,
+            -2px -2px 0 var(--blood-bright),
+            0 0 30px var(--blood);
+        z-index: 200;
+        animation: announce 2s ease-out forwards;
+        pointer-events: none;
+    }
+
+    @keyframes announce {
+        0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+        20% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+        60% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+    }
+
+    .finish-him {
+        font-size: clamp(2rem, 7vw, 5rem);
+        color: var(--blood-bright);
+        text-shadow:
+            4px 4px 0 #000,
+            0 0 30px var(--blood-bright),
+            0 0 50px var(--blood-bright);
+        animation: finish-pulse 0.8s infinite;
+    }
+
+    @keyframes finish-pulse {
+        0%, 100% {
+            transform: translate(-50%, -50%) scale(1);
+            filter: brightness(1);
+        }
+        50% {
+            transform: translate(-50%, -50%) scale(1.1);
+            filter: brightness(1.5) hue-rotate(-20deg);
+        }
+    }
+
+    /* ========== VICTORY SCREEN ========== */
+    #victory-screen {
+        background:
+            radial-gradient(ellipse at center, rgba(139, 0, 0, 0.6), #000 70%),
+            #000;
+    }
+
+    .victory-title {
+        font-family: 'Cinzel', serif;
+        font-weight: 900;
+        font-size: clamp(2.5rem, 8vw, 5rem);
+        color: var(--gold-bright);
+        letter-spacing: 0.3em;
+        text-shadow:
+            3px 3px 0 #000,
+            0 0 30px var(--blood-bright);
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+
+    .winner-name {
+        font-family: 'Metamorphous', serif;
+        font-size: clamp(1.5rem, 5vw, 3rem);
+        color: var(--blood-bright);
+        letter-spacing: 0.2em;
+        margin-bottom: 3rem;
+        text-shadow: 0 0 20px var(--blood);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .instructions { font-size: 0.7rem; }
+        .fighter { width: 70px; height: 140px; }
+        .head { width: 30px; height: 38px; }
+        .torso { width: 38px; height: 45px; top: 35px; }
+        .arm { width: 12px; height: 42px; top: 40px; }
+        .arm.left { left: 10px; } .arm.right { right: 10px; }
+        .leg { width: 14px; height: 55px; top: 78px; }
+        .leg.left { left: 22px; } .leg.right { right: 22px; }
+        .char-card { width: 140px; height: 190px; }
+    }
+
+    /* Flash effect */
+    #flash-overlay {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 150;
+        transition: opacity 0.1s;
+    }
+
+    #flash-overlay.active {
+        opacity: 0.7;
+    }
+</style>
+</head>
+<body>
+<div id="game-container">
+
+    <!-- ========== MENU ========== -->
+    <div id="menu-screen" class="screen active">
+        <div class="logo">MORTAL</div>
+        <div class="logo" style="color: var(--blood-bright); text-shadow: 0 0 10px var(--gold-bright), 2px 2px 0 #000;">KOMBAT</div>
+        <div class="logo-sub">WEB EDITION</div>
+        <button class="btn" onclick="goToSelect()">РОЗПОЧАТИ БІЙ</button>
+        <div class="instructions">
+            <strong>ГРАВЕЦЬ 1:</strong> A/D — рух, W — стрибок, S — присід<br>
+            F — удар кулаком, G — удар ногою, H — блок, R — спецудар<br><br>
+            <strong>ГРАВЕЦЬ 2:</strong> ←/→ — рух, ↑ — стрибок, ↓ — присід<br>
+            1 — кулак, 2 — нога, 3 — блок, 0 — спецудар
+        </div>
+    </div>
+
+    <!-- ========== CHARACTER SELECT ========== -->
+    <div id="select-screen" class="screen">
+        <div class="select-title">ОБЕРІТЬ БІЙЦЯ</div>
+        <div id="select-player-label" style="color: var(--blood-bright); margin-bottom: 1rem; font-size: 1.2rem; letter-spacing: 0.3em;">ГРАВЕЦЬ 1</div>
+        <div class="characters">
+            <div class="char-card" onclick="selectCharacter('scorpion')">
+                <div class="char-portrait scorpion">
+                    <div class="fighter" style="position: relative; bottom: 0; margin: 0 auto;">
+                        <div class="fighter-body">
+                            <div class="head"></div>
+                            <div class="eyes"></div>
+                            <div class="torso"></div>
+                            <div class="arm left"></div>
+                            <div class="arm right"></div>
+                            <div class="leg left"></div>
+                            <div class="leg right"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="char-name">SCORPION</div>
+            </div>
+            <div class="char-card" onclick="selectCharacter('subzero')">
+                <div class="char-portrait subzero">
+                    <div class="fighter" style="position: relative; bottom: 0; margin: 0 auto;">
+                        <div class="fighter-body">
+                            <div class="head"></div>
+                            <div class="eyes"></div>
+                            <div class="torso"></div>
+                            <div class="arm left"></div>
+                            <div class="arm right"></div>
+                            <div class="leg left"></div>
+                            <div class="leg right"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="char-name">SUB-ZERO</div>
+            </div>
+            <div class="char-card" onclick="selectCharacter('raiden')">
+                <div class="char-portrait raiden">
+                    <div class="fighter" style="position: relative; bottom: 0; margin: 0 auto;">
+                        <div class="fighter-body">
+                            <div class="head"></div>
+                            <div class="eyes"></div>
+                            <div class="torso"></div>
+                            <div class="arm left"></div>
+                            <div class="arm right"></div>
+                            <div class="leg left"></div>
+                            <div class="leg right"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="char-name">RAIDEN</div>
+            </div>
+            <div class="char-card" onclick="selectCharacter('liukang')">
+                <div class="char-portrait liukang">
+                    <div class="fighter" style="position: relative; bottom: 0; margin: 0 auto;">
+                        <div class="fighter-body">
+                            <div class="head"></div>
+                            <div class="eyes"></div>
+                            <div class="torso"></div>
+                            <div class="arm left"></div>
+                            <div class="arm right"></div>
+                            <div class="leg left"></div>
+                            <div class="leg right"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="char-name">LIU KANG</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== BATTLE ========== -->
+    <div id="battle-screen" class="screen">
+        <div id="stage">
+            <div class="pillar left"></div>
+            <div class="pillar right"></div>
+            <div class="ground"></div>
+        </div>
+
+        <div class="hud">
+            <div class="player-info">
+                <div class="player-name" id="p1-name">ГРАВЕЦЬ 1</div>
+                <div class="health-bar-outer">
+                    <div class="health-bar" id="p1-health" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="timer" id="timer">99</div>
+            <div class="player-info right">
+                <div class="player-name" id="p2-name">ГРАВЕЦЬ 2</div>
+                <div class="health-bar-outer">
+                    <div class="health-bar" id="p2-health" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fighter" id="fighter1">
+            <div class="fighter-body">
+                <div class="head"></div>
+                <div class="eyes"></div>
+                <div class="torso"></div>
+                <div class="arm left"></div>
+                <div class="arm right"></div>
+                <div class="leg left"></div>
+                <div class="leg right"></div>
+            </div>
+        </div>
+
+        <div class="fighter facing-left" id="fighter2">
+            <div class="fighter-body">
+                <div class="head"></div>
+                <div class="eyes"></div>
+                <div class="torso"></div>
+                <div class="arm left"></div>
+                <div class="arm right"></div>
+                <div class="leg left"></div>
+                <div class="leg right"></div>
+            </div>
+        </div>
+
+        <div id="flash-overlay"></div>
+    </div>
+
+    <!-- ========== VICTORY ========== -->
+    <div id="victory-screen" class="screen">
+        <div class="victory-title">FLAWLESS VICTORY</div>
+        <div class="winner-name" id="winner-name">ПЕРЕМОЖЕЦЬ</div>
+        <button class="btn" onclick="restart()">РЕВАНШ</button>
+        <button class="btn" onclick="goToMenu()">ГОЛОВНЕ МЕНЮ</button>
+    </div>
+
+</div>
+
+<script>
+// ========== GAME STATE ==========
+const state = {
+    screen: 'menu',
+    selectingPlayer: 1,
+    p1Character: null,
+    p2Character: null,
+    p1: {
+        x: 150,
+        health: 100,
+        facing: 'right',
+        isJumping: false,
+        isCrouching: false,
+        isBlocking: false,
+        isAttacking: false,
+        canAttack: true,
+        specialCooldown: 0
+    },
+    p2: {
+        x: 950,
+        health: 100,
+        facing: 'left',
+        isJumping: false,
+        isCrouching: false,
+        isBlocking: false,
+        isAttacking: false,
+        canAttack: true,
+        specialCooldown: 0
+    },
+    keys: {},
+    timer: 99,
+    timerInterval: null,
+    gameLoop: null,
+    battleActive: false
+};
+
+const CONSTANTS = {
+    MOVE_SPEED: 4,
+    PUNCH_DAMAGE: 5,
+    KICK_DAMAGE: 8,
+    SPECIAL_DAMAGE: 15,
+    ATTACK_RANGE: 90,
+    STAGE_MIN: 50,
+    STAGE_MAX: 1100,
+    ATTACK_COOLDOWN: 400,
+    SPECIAL_COOLDOWN: 3000
+};
+
+// ========== SCREEN NAVIGATION ==========
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    state.screen = id.replace('-screen', '');
+}
+
+function goToSelect() {
+    state.selectingPlayer = 1;
+    document.getElementById('select-player-label').textContent = 'ГРАВЕЦЬ 1';
+    document.getElementById('select-player-label').style.color = 'var(--gold-bright)';
+    showScreen('select-screen');
+}
+
+function goToMenu() {
+    stopBattle();
+    showScreen('menu-screen');
+}
+
+function selectCharacter(char) {
+    if (state.selectingPlayer === 1) {
+        state.p1Character = char;
+        state.selectingPlayer = 2;
+        document.getElementById('select-player-label').textContent = 'ГРАВЕЦЬ 2';
+        document.getElementById('select-player-label').style.color = '#4a90e2';
+    } else {
+        state.p2Character = char;
+        startBattle();
+    }
+}
+
+// ========== BATTLE ==========
+function startBattle() {
+    // Reset state
+    state.p1 = { x: 150, health: 100, facing: 'right', isJumping: false, isCrouching: false, isBlocking: false, isAttacking: false, canAttack: true, specialCooldown: 0 };
+    state.p2 = { x: 950, health: 100, facing: 'left', isJumping: false, isCrouching: false, isBlocking: false, isAttacking: false, canAttack: true, specialCooldown: 0 };
+    state.timer = 99;
+    state.battleActive = true;
+
+    // Apply characters
+    const f1 = document.getElementById('fighter1');
+    const f2 = document.getElementById('fighter2');
+    f1.className = 'fighter ' + state.p1Character;
+    f2.className = 'fighter facing-left ' + state.p2Character;
+
+    // Update names
+    const names = { scorpion: 'SCORPION', subzero: 'SUB-ZERO', raiden: 'RAIDEN', liukang: 'LIU KANG' };
+    document.getElementById('p1-name').textContent = names[state.p1Character];
+    document.getElementById('p2-name').textContent = names[state.p2Character];
+
+    // Update health bars
+    updateHealth();
+    updatePositions();
+
+    showScreen('battle-screen');
+
+    // Announce FIGHT!
+    setTimeout(() => announce('FIGHT!'), 500);
+
+    // Start timer
+    state.timerInterval = setInterval(() => {
+        if (state.battleActive) {
+            state.timer--;
+            document.getElementById('timer').textContent = state.timer;
+            if (state.timer <= 10) {
+                document.getElementById('timer').classList.add('danger');
+            }
+            if (state.timer <= 0) {
+                endBattle();
+            }
+        }
+    }, 1000);
+
+    // Start game loop
+    state.gameLoop = setInterval(gameUpdate, 16);
+}
+
+function stopBattle() {
+    state.battleActive = false;
+    clearInterval(state.timerInterval);
+    clearInterval(state.gameLoop);
+    document.getElementById('timer').classList.remove('danger');
+}
+
+// ========== GAME LOOP ==========
+function gameUpdate() {
+    if (!state.battleActive) return;
+
+    const k = state.keys;
+
+    // Player 1 controls
+    if (!state.p1.isJumping && !state.p1.isAttacking) {
+        if (k['a'] || k['A'] || k['ф'] || k['Ф']) {
+            state.p1.x = Math.max(CONSTANTS.STAGE_MIN, state.p1.x - CONSTANTS.MOVE_SPEED);
+        }
+        if (k['d'] || k['D'] || k['в'] || k['В']) {
+            state.p1.x = Math.min(CONSTANTS.STAGE_MAX, state.p1.x + CONSTANTS.MOVE_SPEED);
+        }
+        state.p1.isCrouching = !!(k['s'] || k['S'] || k['і'] || k['І']);
+        state.p1.isBlocking = !!(k['h'] || k['H'] || k['р'] || k['Р']);
+    }
+
+    // Player 2 controls
+    if (!state.p2.isJumping && !state.p2.isAttacking) {
+        if (k['ArrowLeft']) {
+            state.p2.x = Math.max(CONSTANTS.STAGE_MIN, state.p2.x - CONSTANTS.MOVE_SPEED);
+        }
+        if (k['ArrowRight']) {
+            state.p2.x = Math.min(CONSTANTS.STAGE_MAX, state.p2.x + CONSTANTS.MOVE_SPEED);
+        }
+        state.p2.isCrouching = !!k['ArrowDown'];
+        state.p2.isBlocking = !!k['3'];
+    }
+
+    // Update facing direction
+    if (state.p1.x < state.p2.x) {
+        state.p1.facing = 'right';
+        state.p2.facing = 'left';
+    } else {
+        state.p1.facing = 'left';
+        state.p2.facing = 'right';
+    }
+
+    // Cooldowns
+    if (state.p1.specialCooldown > 0) state.p1.specialCooldown -= 16;
+    if (state.p2.specialCooldown > 0) state.p2.specialCooldown -= 16;
+
+    updatePositions();
+    updateStates();
+}
+
+function updatePositions() {
+    document.getElementById('fighter1').style.left = state.p1.x + 'px';
+    document.getElementById('fighter2').style.left = state.p2.x + 'px';
+}
+
+function updateStates() {
+    const f1 = document.getElementById('fighter1');
+    const f2 = document.getElementById('fighter2');
+
+    // P1 facing
+    f1.classList.toggle('facing-left', state.p1.facing === 'left');
+    f2.classList.toggle('facing-left', state.p2.facing === 'left');
+
+    // Crouch
+    f1.classList.toggle('crouching', state.p1.isCrouching);
+    f2.classList.toggle('crouching', state.p2.isCrouching);
+
+    // Block
+    f1.classList.toggle('blocking', state.p1.isBlocking);
+    f2.classList.toggle('blocking', state.p2.isBlocking);
+}
+
+function updateHealth() {
+    document.getElementById('p1-health').style.width = state.p1.health + '%';
+    document.getElementById('p2-health').style.width = state.p2.health + '%';
+}
+
+// ========== ACTIONS ==========
+function jump(player) {
+    const p = state[player];
+    if (p.isJumping || p.isAttacking) return;
+    p.isJumping = true;
+    const fighter = document.getElementById(player === 'p1' ? 'fighter1' : 'fighter2');
+    fighter.classList.add('jumping');
+    setTimeout(() => {
+        p.isJumping = false;
+        fighter.classList.remove('jumping');
+    }, 600);
+}
+
+function punch(attacker) {
+    const p = state[attacker];
+    if (!p.canAttack || p.isJumping) return;
+    p.isAttacking = true;
+    p.canAttack = false;
+
+    const fighter = document.getElementById(attacker === 'p1' ? 'fighter1' : 'fighter2');
+    fighter.classList.add('punching');
+
+    // Check hit
+    setTimeout(() => {
+        const defender = attacker === 'p1' ? 'p2' : 'p1';
+        if (isInRange(attacker, defender)) {
+            dealDamage(defender, CONSTANTS.PUNCH_DAMAGE, 'punch');
+        }
+    }, 100);
+
+    setTimeout(() => {
+        fighter.classList.remove('punching');
+        p.isAttacking = false;
+    }, 300);
+
+    setTimeout(() => {
+        p.canAttack = true;
+    }, CONSTANTS.ATTACK_COOLDOWN);
+}
+
+function kick(attacker) {
+    const p = state[attacker];
+    if (!p.canAttack || p.isJumping) return;
+    p.isAttacking = true;
+    p.canAttack = false;
+
+    const fighter = document.getElementById(attacker === 'p1' ? 'fighter1' : 'fighter2');
+    fighter.classList.add('kicking');
+
+    setTimeout(() => {
+        const defender = attacker === 'p1' ? 'p2' : 'p1';
+        if (isInRange(attacker, defender)) {
+            dealDamage(defender, CONSTANTS.KICK_DAMAGE, 'kick');
+        }
+    }, 150);
+
+    setTimeout(() => {
+        fighter.classList.remove('kicking');
+        p.isAttacking = false;
+    }, 400);
+
+    setTimeout(() => {
+        p.canAttack = true;
+    }, CONSTANTS.ATTACK_COOLDOWN);
+}
+
+function specialMove(attacker) {
+    const p = state[attacker];
+    if (p.specialCooldown > 0 || p.isJumping) return;
+    p.specialCooldown = CONSTANTS.SPECIAL_COOLDOWN;
+
+    const character = attacker === 'p1' ? state.p1Character : state.p2Character;
+    const defender = attacker === 'p1' ? 'p2' : 'p1';
+
+    // Create fireball
+    const fireball = document.createElement('div');
+    fireball.className = 'fireball';
+    if (character === 'subzero') fireball.classList.add('ice');
+
+    const startX = p.x + (p.facing === 'right' ? 90 : 10);
+    const startY = 300;
+    fireball.style.left = startX + 'px';
+    fireball.style.top = startY + 'px';
+
+    document.getElementById('battle-screen').appendChild(fireball);
+
+    // Animate fireball
+    const direction = p.facing === 'right' ? 1 : -1;
+    let x = startX;
+    const speed = 12;
+    const fireballInterval = setInterval(() => {
+        x += speed * direction;
+        fireball.style.left = x + 'px';
+
+        // Check hit with defender
+        const defPos = state[defender].x;
+        if (Math.abs(x - defPos) < 50) {
+            clearInterval(fireballInterval);
+            fireball.remove();
+            dealDamage(defender, CONSTANTS.SPECIAL_DAMAGE, 'special');
+            flashScreen();
+        }
+
+        // Out of bounds
+        if (x < 0 || x > 1200) {
+            clearInterval(fireballInterval);
+            fireball.remove();
+        }
+    }, 16);
+}
+
+function isInRange(attacker, defender) {
+    const distance = Math.abs(state[attacker].x - state[defender].x);
+    return distance < CONSTANTS.ATTACK_RANGE;
+}
+
+function dealDamage(defender, damage, type) {
+    const p = state[defender];
+
+    // Blocking reduces damage
+    if (p.isBlocking) {
+        damage = Math.floor(damage * 0.3);
+    }
+
+    p.health = Math.max(0, p.health - damage);
+    updateHealth();
+
+    // Visual effects
+    const fighter = document.getElementById(defender === 'p1' ? 'fighter1' : 'fighter2');
+    fighter.classList.add('hit');
+    setTimeout(() => fighter.classList.remove('hit'), 300);
+
+    // Hit effect
+    showHitEffect(p.x, type);
+
+    // Blood
+    if (!state[defender].isBlocking) {
+        showBlood(p.x);
+    }
+
+    // Knockback
+    const attacker = defender === 'p1' ? 'p2' : 'p1';
+    const knockback = state[attacker].facing === 'right' ? 30 : -30;
+    p.x = Math.max(CONSTANTS.STAGE_MIN, Math.min(CONSTANTS.STAGE_MAX, p.x + knockback));
+
+    // Check death
+    if (p.health <= 0) {
+        state.battleActive = false;
+        setTimeout(() => endBattle(), 1000);
+    }
+}
+
+function showHitEffect(x, type) {
+    const effect = document.createElement('div');
+    effect.className = 'hit-effect ' + type;
+    effect.style.left = x + 'px';
+    effect.style.top = '40%';
+    document.getElementById('battle-screen').appendChild(effect);
+    setTimeout(() => effect.remove(), 500);
+}
+
+function showBlood(x) {
+    for (let i = 0; i < 3; i++) {
+        const blood = document.createElement('div');
+        blood.className = 'blood-splat';
+        blood.style.left = (x + Math.random() * 60 - 30) + 'px';
+        blood.style.top = (300 + Math.random() * 100) + 'px';
+        document.getElementById('battle-screen').appendChild(blood);
+        setTimeout(() => blood.remove(), 800);
+    }
+}
+
+function flashScreen() {
+    const flash = document.getElementById('flash-overlay');
+    flash.classList.add('active');
+    setTimeout(() => flash.classList.remove('active'), 100);
+}
+
+function announce(text) {
+    const el = document.createElement('div');
+    el.className = 'announcement';
+    if (text === 'FINISH HIM!' || text === 'FINISH HER!') el.classList.add('finish-him');
+    el.textContent = text;
+    document.getElementById('battle-screen').appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+}
+
+// ========== END GAME ==========
+function endBattle() {
+    stopBattle();
+
+    let winner;
+    if (state.p1.health > state.p2.health) winner = 1;
+    else if (state.p2.health > state.p1.health) winner = 2;
+    else winner = 0; // draw
+
+    const names = { scorpion: 'SCORPION', subzero: 'SUB-ZERO', raiden: 'RAIDEN', liukang: 'LIU KANG' };
+
+    setTimeout(() => {
+        let winnerName;
+        if (winner === 1) {
+            winnerName = names[state.p1Character] + ' WINS!';
+            document.querySelector('.victory-title').textContent = state.p2.health === 0 && state.p1.health === 100 ? 'FLAWLESS VICTORY' : 'VICTORY';
+        } else if (winner === 2) {
+            winnerName = names[state.p2Character] + ' WINS!';
+            document.querySelector('.victory-title').textContent = state.p1.health === 0 && state.p2.health === 100 ? 'FLAWLESS VICTORY' : 'VICTORY';
+        } else {
+            winnerName = 'НІЧИЯ';
+            document.querySelector('.victory-title').textContent = 'DOUBLE K.O.';
+        }
+        document.getElementById('winner-name').textContent = winnerName;
+        showScreen('victory-screen');
+    }, 1500);
+}
+
+function restart() {
+    startBattle();
+}
+
+// ========== INPUT HANDLING ==========
+document.addEventListener('keydown', (e) => {
+    state.keys[e.key] = true;
+
+    if (state.screen !== 'battle' || !state.battleActive) return;
+
+    // Player 1
+    if (e.key === 'w' || e.key === 'W' || e.key === 'ц' || e.key === 'Ц') jump('p1');
+    if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') punch('p1');
+    if (e.key === 'g' || e.key === 'G' || e.key === 'п' || e.key === 'П') kick('p1');
+    if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') specialMove('p1');
+
+    // Player 2
+    if (e.key === 'ArrowUp') jump('p2');
+    if (e.key === '1') punch('p2');
+    if (e.key === '2') kick('p2');
+    if (e.key === '0') specialMove('p2');
+
+    // Prevent arrow scrolling
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+    }
+});
+
+document.addEventListener('keyup', (e) => {
+    state.keys[e.key] = false;
+});
+
+</script>
+</body>
+</html>
